@@ -10,8 +10,16 @@ class Program
     // Пример: "  ким   АННА сергеевна " → "Ким Анна Сергеевна"
     static string Normalize(string raw)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string[] words = raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            char[] letters = words[i].ToLowerInvariant().ToCharArray();
+            for (int j = 0; j < letters.Length; j++)
+                if (j == 0 || letters[j - 1] == '-')
+                    letters[j] = char.ToUpperInvariant(letters[j]);
+            words[i] = new string(letters);
+        }
+        return string.Join(" ", words);
     }
 
     // 2) Фамилия и инициалы: "Ахметова Айгерим Болатқызы" → "Ахметова А. Б."
@@ -19,8 +27,11 @@ class Program
     //    ФИО приходит уже в правильном виде (после Normalize).
     static string ShortName(string fullName)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string[] words = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string result = words[0];
+        for (int i = 1; i < words.Length; i++)
+            result += " " + words[i][0] + ".";
+        return result;
     }
 
     // 3) Можно ли принять ФИО из анкеты? Сначала приведите строку через Normalize, затем проверьте:
@@ -31,8 +42,17 @@ class Program
     // Пример: " ким   анна " → true, "Ким А." → false (точка), "Kim Anna" → false (латиница)
     static bool IsValid(string raw)
     {
-        // TODO: напишите решение здесь
-        return false;
+        string[] words = Normalize(raw).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length < 2 || words.Length > 3) return false;
+        foreach (string word in words)
+        {
+            if (word.Length < 2 || word[0] == '-' || word[word.Length - 1] == '-')
+                return false;
+            foreach (char c in word)
+                if (c != '-' && !Letters.Contains(char.ToLowerInvariant(c)))
+                    return false;
+        }
+        return true;
     }
 
     static void Main(string[] args)
